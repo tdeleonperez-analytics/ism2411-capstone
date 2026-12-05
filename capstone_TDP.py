@@ -6,7 +6,7 @@ Date:   n/a
 Business Questions:
   1. Which month had the highest revenue?
   2. What was the average satisfaction rating for each channel?
-  3. What category had the highest average priority?
+  3. Which ticket types take the longest?
 
 AI Disclosure: 
 """
@@ -36,7 +36,58 @@ df = df.dropna(subset=["opened_date"]) # drop rows with missing opened_date sinc
 df = df.dropna(subset=["channel"]) # drop rows with missing channel since you can't compute satisfaction by channel without it
 df["billed_amount"] = df["billed_amount"].str.replace("$", "", regex=False) # remove the dollar sign from the billed_amount column
 df["billed_amount"] = df["billed_amount"].str.replace(",", "", regex=False).astype(float) # convert the billed_amount column to float
+df["category"] = df["category"].str.lower().str.strip() # remove leading and trailing whitespace from the category column
+df["category"] = df["category"].replace(
+    {
+        "hard ware" : "hardware",
+        "netwrok" : "network",
+    }
+)
 df.info()
 print("Clean shape:", df.shape)
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
+df["month"] = df["opened_date"].dt.month
+print(df.head())
+
+# ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
+print("\nDescriptive stats (clean):")
+print(df.describe())
+
+# ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
+# 1) Which month had the highest revenue?
+monthly_revenue = df.groupby("month")["billed_amount"].sum()
+fig, ax = plt.subplots(figsize=(10, 6))
+plt.bar(monthly_revenue.index, monthly_revenue.values, color="skyblue")
+plt.title("Monthly Revenue", fontsize=16)
+plt.xlabel("Month", fontsize=14)
+plt.ylabel("Revenue ($)", fontsize=14)
+plt.tight_layout()
+plt.savefig("charts/monthly_revenue.png")
+plt.show()
+# September has the highest revenue out of all the months.
+
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# 2) What was the average satisfaction rating for each channel?
+avg_satisfaction = df.groupby("channel")["satisfaction"].mean()
+fig, ax = plt.subplots(figsize=(8, 5))
+plt.bar(avg_satisfaction.index, avg_satisfaction.values, color="lightgreen")
+plt.title("Average Satisfaction Rating by Channel", fontsize=14)
+plt.xlabel("Channel", fontsize=12)
+plt.ylabel("Average Satisfaction Rating", fontsize=12)
+plt.tight_layout()
+plt.savefig("charts/avg_satisfaction_by_channel.png")
+plt.show()
+
+# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
+# 3) Which ticket types take the longest
+avg_resolution_time = df.groupby("category")["resolution_hours"].mean()
+fig, ax = plt.subplots(figsize=(10, 6))
+plt.bar(avg_resolution_time.index, avg_resolution_time.values, color="salmon")
+plt.title("Average Resolution Time by Ticket Type", fontsize=14)
+plt.xlabel("Ticket Type", fontsize=11)
+plt.ylabel("Average Resolution Time (hours)", fontsize=11)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("charts/avg_resolution_time_by_ticket_type.png")
+plt.show()
