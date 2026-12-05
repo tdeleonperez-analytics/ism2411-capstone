@@ -91,3 +91,7 @@ plt.xticks(rotation=45)
 plt.tight_layout()
 plt.savefig("charts/avg_resolution_time_by_ticket_type.png")
 plt.show()
+
+# ── 8. SAVE CLEAN DATA ────────────────────────────────────────
+df.to_csv("data/clean_data.csv", index=False)
+print("\nCapstone complete. Clean data saved to data/clean_data.csv")
